@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Age Calculator (Auto Enter)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Styling - White UI & Pro Look */
+        :root {
+            --primary: #4f46e5;
+            --secondary: #818cf8;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container:hover { box-shadow: var(--hover-shadow); }
+
+        h1 {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        p.subtitle { text-align: center; color: var(--text-light); margin-bottom: 30px; font-size: 0.9rem; }
+
+        /* Manual Input Styling */
+        .manual-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        .input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+            background: #f9fafb;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Remove arrows from number inputs */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .input-wrapper input:focus, .input-wrapper input:hover {
+            border-color: var(--primary);
+            background: #fff;
+            transform: translateY(-2px);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+
+        button:active { transform: translateY(0); }
+
+        /* Result Section */
+        #result { display: none; margin-top: 30px; animation: fadeIn 0.5s ease-in-out; }
+
+        .main-age-card {
+            background: linear-gradient(135deg, #4f46e510, #818cf810);
+            border: 1px solid #4f46e530;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .main-age-card h2 { color: var(--primary); font-size: 2rem; margin-bottom: 5px; }
+        .main-age-card span { color: var(--text-light); font-size: 0.9rem; }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .stat-box:hover {
+            background: white;
+            border-color: var(--secondary);
+            transform: scale(1.02);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value { display: block; font-weight: 700; color: var(--text-main); font-size: 1.1rem; }
+        .stat-label { font-size: 0.8rem; color: var(--text-light); }
+
+        .ai-insight {
+            margin-top: 20px;
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .grid-stats { grid-template-columns: 1fr; }
+            h1 { font-size: 1.5rem; }
+            .manual-input-group { gap: 10px; }
+            .input-wrapper input { padding: 12px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Age Analytics <span style="font-size:0.5em; vertical-align:top; background:#e0e7ff; color:var(--primary); padding:2px 6px; border-radius:4px;">PRO</span></h1>
+    <p class="subtitle">Enter your details manually</p>
+
+    <!-- MANUAL INPUTS -->
+    <div class="manual-input-group">
+        <div class="input-wrapper">
+            <label>Day (DD)</label>
+            <input type="number" id="inpDay" placeholder="01" min="1" max="31">
+        </div>
+        <div class="input-wrapper">
+            <label>Month (MM)</label>
+            <input type="number" id="inpMonth" placeholder="01" min="1" max="12">
+        </div>
+        <div class="input-wrapper">
+            <label>Year (YYYY)</label>
+            <input type="number" id="inpYear" placeholder="2000" min="1900">
+        </div>
+    </div>
+
+    <button onclick="calculateAge()">Analyze My Age</button>
+
+    <div id="result">
+        <!-- Main Age -->
+        <div class="main-age-card">
+            <h2 id="yearsDisplay">0</h2>
+            <span>Years Old</span>
+            <div style="margin-top:10px; font-weight:600; color:var(--text-main)">
+                <span id="detailedAge">0 Months | 0 Days</span>
+            </div>
+        </div>
+
+        <!-- Next Birthday Countdown -->
+        <div class="stat-box" style="margin-bottom: 15px; background: #ecfdf5; border: 1px solid #a7f3d0;">
+            <span class="stat-value" id="nextBday" style="color: #059669;">0 Days</span>
+            <span class="stat-label">Next Birthday</span>
+        </div>
+
+        <!-- Grid Stats -->
+        <div class="grid-stats">
+            <div class="stat-box">
+                <span class="stat-value" id="totalDays">0</span>
+                <span class="stat-label">Total Days Lived</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-value" id="totalHours">0</span>
+                <span class="stat-label">Total Hours</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-value" id="zodiacSign">-</span>
+                <span class="stat-label">Zodiac Sign</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-value" id="breaths">0</span>
+                <span class="stat-label">Approx. Breaths</span>
+            </div>
+        </div>
+
+        <!-- AI Insight -->
+        <div class="ai-insight">
+            <strong>💡 AI Fun Fact:</strong> <span id="planetAge">On Mars, you would be only X years old!</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- New: Listen for Enter Key on all inputs ---
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('.manual-input-group input');
+        
+        inputs.forEach(input => {
+            input.addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault(); // Prevent default form submission if any
+                    calculateAge(); // Trigger the calculation
+                }
+            });
+        });
+    });
+
+    function calculateAge() {
+        const d = parseInt(document.getElementById('inpDay').value);
+        const m = parseInt(document.getElementById('inpMonth').value);
+        const y = parseInt(document.getElementById('inpYear').value);
+        const resultDiv = document.getElementById('result');
+
+        // Validation for empty or non-numeric inputs
+        if (isNaN(d) || isNaN(m) || isNaN(y)) {
+            alert("Please fill in Day, Month, and Year correctly!");
+            return;
+        }
+
+        // Basic Range Validation
+        if (d < 1 || d > 31 || m < 1 || m > 12 || y < 1900 || y > new Date().getFullYear()) {
+            alert("Please enter a valid realistic date!");
+            return;
+        }
+
+        // Create Date Object (Note: Month is 0-indexed in JS, so m-1)
+        const dob = new Date(y, m - 1, d);
+        const now = new Date();
+
+        // Strict Date Check (e.g., prevents 31 Feb or 31 April)
+        if (dob.getDate() !== d || dob.getMonth() + 1 !== m || dob.getFullYear() !== y) {
+            alert("Invalid Date! (e.g., February doesn't have 30 days)");
+            return;
+        }
+        
+        if (dob > now) {
+            alert("Future dates are not allowed!");
+            return;
+        }
+
+        // Basic Calculation
+        let years = now.getFullYear() - dob.getFullYear();
+        let months = now.getMonth() - dob.getMonth();
+        let days = now.getDate() - dob.getDate();
+
+        if (days < 0) {
+            months--;
+            days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        // Total Stats
+        const diffTime = Math.abs(now - dob);
+        const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const totalHours = Math.floor(diffTime / (1000 * 60 * 60));
+        
+        // Biological Stats
+        const totalMinutes = Math.floor(diffTime / (1000 * 60));
+        const approxBreaths = (totalMinutes * 16).toLocaleString();
+
+        // Next Birthday Logic
+        let nextBirthday = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+        
+        if (now.getTime() > nextBirthday.getTime()) {
+            nextBirthday.setFullYear(now.getFullYear() + 1);
+        }
+        
+        const diffNext = nextBirthday.getTime() - now.getTime();
+        const daysToNext = Math.ceil(diffNext / (1000 * 60 * 60 * 24));
+
+        // Zodiac Sign
+        const zodiac = getZodiacSign(d, m);
+
+        // Planetary Age
+        const marsAge = (years / 1.88).toFixed(1);
+
+        // Update UI
+        document.getElementById('yearsDisplay').innerText = years;
+        document.getElementById('detailedAge').innerText = `${months} Months | ${days} Days`;
+        document.getElementById('totalDays').innerText = totalDays.toLocaleString();
+        document.getElementById('totalHours').innerText = totalHours.toLocaleString();
+        document.getElementById('zodiacSign').innerText = zodiac;
+        document.getElementById('breaths').innerText = approxBreaths;
+        document.getElementById('nextBday').innerText = daysToNext + (daysToNext === 1 ? " Day" : " Days");
+        document.getElementById('planetAge').innerText = `On Mars, you are technically only ${marsAge} years old. Travel there to feel younger!`;
+
+        resultDiv.style.display = 'block';
+    }
+
+    function getZodiacSign(day, month) {
+        const zodiacSigns = [
+            "Capricorn", "Aquarius", "Pisces", "Aries", "Taurus", "Gemini", 
+            "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius"
+        ];
+        const lastDay = [19, 18, 20, 19, 20, 20, 22, 22, 22, 22, 21, 21];
+        
+        return (day > lastDay[month - 1]) ? zodiacSigns[month] : zodiacSigns[month - 1];
+    }
+</script>
+
+</body>
+</html>
